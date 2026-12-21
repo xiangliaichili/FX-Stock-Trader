@@ -1,0 +1,11 @@
+node_modules
+data
+.env
+*.db
+.git
+.github
+dist
+docs
+tools
+app
+*.md

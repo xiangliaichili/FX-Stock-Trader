@@ -1,0 +1,92 @@
+%% FX炒股 云端同步 — 数据结构与接口类图
+
+classDiagram
+    class CLOUD_CONFIG {
+        +string API_BASE
+        +bool WB_LOGIN
+    }
+    class Cloud {
+        +bool enabled
+        +bool authed
+        +string token
+        +init() void
+        +prefetch() void
+        +showAuth() void
+        +register(u, p) Promise~void~
+        +login(u, p) Promise~void~
+        +workbuddyLogin(t) Promise~void~
+        +logout() void
+        +syncSave(snap) void
+        +clearCloudSave() void
+        +syncRecords(r) void
+        +syncLedger(r) void
+        +syncSettings(o) void
+    }
+    class User {
+        +int id
+        +string username
+        +string pass_hash
+        +string wb_uid
+        +int created_at
+    }
+    class Save {
+        +int id
+        +int user_id
+        +string data
+        +int updated_at
+    }
+    class GameRecord {
+        +int id
+        +int user_id
+        +string ext_id
+        +string data
+        +int created_at
+    }
+    class Ledger {
+        +int id
+        +int user_id
+        +string ext_id
+        +string data
+        +int created_at
+    }
+    class Settings {
+        +int id
+        +int user_id
+        +string data
+        +int updated_at
+    }
+    class Db {
+        +init() void
+        +upsertSave(uid, data, ts) void
+        +getSave(uid) Save
+        +appendRecords(uid, recs) int
+        +appendLedger(uid, rows) int
+        +upsertSettings(uid, data, ts) void
+        +getSettings(uid) Settings
+    }
+    class AuthService {
+        +register(u, p) Token
+        +login(u, p) Token
+        +workbuddy(t) Token
+        +me(t) User
+    }
+    class DataService {
+        +getSave(uid) obj
+        +putSave(uid, obj) void
+        +getRecords(uid) list
+        +postRecords(uid, list) int
+        +getLedger(uid) list
+        +putSettings(uid, obj) void
+    }
+    User "1" --> "0..1" Save : owns
+    User "1" --> "*" GameRecord : owns
+    User "1" --> "*" Ledger : owns
+    User "1" --> "0..1" Settings : owns
+    Db ..> User
+    Db ..> Save
+    Db ..> GameRecord
+    Db ..> Ledger
+    Db ..> Settings
+    AuthService ..> Db
+    DataService ..> Db
+    Cloud ..> CLOUD_CONFIG : reads

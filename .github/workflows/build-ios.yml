@@ -1,0 +1,48 @@
+name: Build iOS IPA
+
+# Windows cannot run Xcode. Push this repo to GitHub and run this workflow
+# (Actions -> Build iOS IPA -> Run workflow) to produce a real .ipa on macOS.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'app/**'
+      - 'platforms/ios/**'
+      - '.github/workflows/build-ios.yml'
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sync shared H5 assets into Xcode project
+        run: |
+          rm -rf platforms/ios/FXProtocol/www
+          mkdir -p platforms/ios/FXProtocol/www
+          cp -R app/. platforms/ios/FXProtocol/www/
+
+      - name: Archive (unsigned, requires no Apple Developer account)
+        run: |
+          cd platforms/ios
+          xcodebuild -project FXProtocol.xcodeproj \
+            -scheme FXProtocol -configuration Release \
+            -sdk iphoneos -archivePath "$PWD/build/FXProtocol.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+            clean archive
+
+      - name: Package unsigned IPA
+        run: |
+          cd platforms/ios
+          rm -rf Payload FX-PROTOCOL-iOS-unsigned.ipa
+          mkdir Payload
+          cp -R build/FXProtocol.xcarchive/Products/Applications/FXProtocol.app Payload/
+          zip -qry FX-PROTOCOL-iOS-unsigned.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: FX-PROTOCOL-iOS-unsigned-ipa
+          path: platforms/ios/FX-PROTOCOL-iOS-unsigned.ipa
+          if-no-files-found: error

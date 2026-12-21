@@ -1,0 +1,288 @@
+<view class="root">
+
+  <!-- ==================== 交易终端（常驻，覆盖层叠加其上） ==================== -->
+  <view class="terminal">
+    <view class="topbar">
+      <view class="brand"><text class="bm mono">F/X</text><text class="bn mono">PROTOCOL</text></view>
+      <view class="stats">
+        <view class="stat"><text class="k">净值</text><text class="v mono {{equityDim}}">{{equity}}</text></view>
+        <view class="stat"><text class="k">可用</text><text class="v mono">{{free}}</text></view>
+        <view class="stat"><text class="k">保证金</text><text class="v mono">{{margin}}</text></view>
+        <view class="stat"><text class="k">浮动</text><text class="v mono {{floatCls}}">{{float}}</text></view>
+      </view>
+      <view class="top-actions">
+        <view class="tb" bindtap="toggleBgm">{{bgmOn ? '♫' : '♪'}}</view>
+        <view class="tb" bindtap="askSave">存</view>
+        <view class="tb" bindtap="askHome">厅</view>
+        <view class="tb" bindtap="startGuide">?</view>
+      </view>
+    </view>
+    <view class="regime-line"><text class="regime {{regimeCls}}">{{regimeText}}</text><text class="clock mono">{{clock}}</text></view>
+
+    <scroll-view scroll-y class="scroll" enhanced show-scrollbar="{{false}}">
+      <!-- 行情卡 -->
+      <view class="panel">
+        <scroll-view scroll-x class="tabs" enhanced show-scrollbar="{{false}}">
+          <view wx:for="{{tabs}}" wx:key="key" class="tab {{item.on ? 'on' : ''}}" data-key="{{item.key}}" bindtap="switchSymbol">
+            <text class="tc">{{item.cn}}</text><text class="tk mono">{{item.code}}</text>
+          </view>
+        </scroll-view>
+        <view class="chart-head">
+          <text class="px mono">{{sym.price}}</text>
+          <text class="chg mono {{sym.changeCls}}">{{sym.change}}</text>
+        </view>
+        <view class="ohlc"><text>高 <text class="mono">{{sym.high}}</text></text><text>低 <text class="mono">{{sym.low}}</text></text><text>振幅 <text class="mono">{{sym.amp}}</text></text></view>
+        <view class="sym-intro">
+          <text class="si-cn">{{sym.cn}}</text><text class="si-read dim">{{sym.read}}</text>
+          <rich-text class="si-dir" nodes="{{sym.buyDir}}"></rich-text>
+        </view>
+        <view class="chart-wrap">
+          <canvas type="2d" id="chart" class="chart"></canvas>
+          <view wx:if="{{banner}}" class="banner {{banner.cls}}">
+            <view class="bn-head">
+              <text class="bn-tag">{{banner.tag}}</text>
+              <text class="bn-sym">{{banner.sym}}</text>
+              <text class="bn-src {{banner.rumor ? 'rumor' : ''}}">{{banner.src}}</text>
+              <text class="bn-cd mono">{{banner.cd}}</text>
+            </view>
+            <view class="bn-text">{{banner.text}}</view>
+            <view class="bn-bar"><view class="bn-fill" style="transform:scaleX({{banner.bar}});transform-origin:left center"></view></view>
+            <view wx:if="{{banner.insiderText}}" class="bn-btn {{banner.insiderEnabled ? '' : 'dis'}}" bindtap="useInsider">{{banner.insiderText}}</view>
+          </view>
+        </view>
+        <view class="sym-hint dim">{{sym.hint}}</view>
+      </view>
+
+      <!-- 下单面板 -->
+      <view class="panel">
+        <view class="pt">下单面板 <text class="pt-sym gold">{{sym.cn}}</text></view>
+        <view class="field">
+          <view class="lab">投入保证金 <text class="gold mono">{{marginInLabel}}</text></view>
+          <slider class="slider" min="10" max="{{marginMax}}" step="10" value="{{marginIn}}" bindchanging="onMarginSlide" bindchange="onMarginSlide" activeColor="#f2b544" backgroundColor="#1a2331" block-size="18" block-color="#f2b544" />
+          <input class="num" type="number" value="{{marginIn}}" bindblur="onMarginInput" />
+          <view class="hint dim">{{lotsHint}}</view>
+        </view>
+        <view class="field">
+          <view class="lab">杠杆倍数 <text class="gold mono">{{levLabel}}</text></view>
+          <view class="levs">
+            <view wx:for="{{levList}}" wx:key="v" class="lev {{item.on ? 'on' : ''}}" data-v="{{item.v}}" bindtap="pickLev">×{{item.v}}</view>
+          </view>
+          <view class="hint dim">杠杆越高,同样这笔钱撬动的仓位越大——盈亏同倍数放大</view>
+        </view>
+        <view class="calc">
+          <view class="ci"><text class="dim">名义价值</text><text class="mono">{{calc.notional}}</text></view>
+          <view class="ci"><text class="dim">占用保证金</text><text class="mono">{{calc.margin}}</text></view>
+          <view class="ci"><text class="dim">每点盈亏</text><text class="mono">{{calc.pip}}</text></view>
+          <view class="ci"><text class="dim">强平距离</text><text class="mono {{calc.riskCls}}">{{calc.risk}}</text></view>
+          <view class="ci"><text class="dim">点差</text><text class="mono {{calc.stressed ? 'gold' : ''}}">{{calc.spread}}</text></view>
+          <view class="ci"><text class="dim">点差成本</text><text class="mono {{calc.stressed ? 'gold' : ''}}">{{calc.cost}}</text></view>
+        </view>
+        <view class="trade">
+          <view class="tbtn buy {{canTrade ? '' : 'dis'}}" bindtap="buy"><text>买入</text><text class="tsub">{{sym.buySub}}</text></view>
+          <view class="tbtn sell {{canTrade ? '' : 'dis'}}" bindtap="sell"><text>卖出</text><text class="tsub">{{sym.sellSub}}</text></view>
+        </view>
+      </view>
+
+      <!-- 持仓 -->
+      <view class="panel">
+        <view class="pt">持仓 <text class="pt-sym">{{posCount}}</text>
+          <text wx:if="{{posCount}}" class="pt-act {{closeAllArmed ? 'armed' : ''}}" bindtap="closeAll">{{closeAllArmed ? '确认全平?' : '全部平仓'}}</text>
+        </view>
+        <view class="liq">
+          <view class="liq-head"><text class="dim">离强平</text><text class="liq-v mono">{{liq.val}}</text><text class="liq-sub dim">{{liq.sub}}</text><text class="liq-tag {{liq.tagCls}}">{{liq.tag}}</text></view>
+          <view class="liq-track"><view class="liq-ptr {{liq.ptrCls}}" style="left:{{liq.ptr}}%"></view></view>
+        </view>
+        <view wx:if="{{!posCount}}" class="empty">暂无持仓<text class="dim">新闻预警出现时,是你唯一的机会窗口</text></view>
+        <view wx:for="{{positions}}" wx:key="id" class="pos">
+          <view class="pos-tag {{item.dirCls}}">{{item.dir}}</view>
+          <view class="pos-mid">
+            <view>{{item.cn}} <text class="dim">{{item.partial ? '剩 ' : ''}}{{item.lots}} 手</text></view>
+            <view class="dim mono">@{{item.entry}} · ×{{item.lev}} · 现价 {{item.mark}}</view>
+            <view class="pos-liq {{item.liqCls}}">{{item.liq}}</view>
+            <view wx:if="{{item.realized}}" class="gold">已落袋 {{item.realized}}</view>
+          </view>
+          <view class="pos-right">
+            <text class="mono {{item.pnlCls}}">{{item.pnl}}</text>
+            <view class="pos-close {{item.canSplit ? 'split' : ''}}" data-id="{{item.id}}" data-lots="{{item.lots}}" bindtap="openClosePop">{{item.canSplit ? '平仓 ▾' : '平仓'}}</view>
+          </view>
+        </view>
+        <view class="insider-bar">
+          <text>内幕消息 <text class="gold">{{insider}}</text> 次</text>
+          <view class="ib-btn {{insiderEnabled ? '' : 'dis'}}" bindtap="useInsider">{{insiderBtn}}</view>
+        </view>
+      </view>
+
+      <!-- 市场快讯 -->
+      <view class="panel">
+        <view class="pt">MARKET WIRE · 市场快讯 <text class="live">● LIVE</text></view>
+        <view wx:for="{{news}}" wx:key="id" class="news {{item.cls}}">
+          <text class="nt mono">{{item.time}}</text>
+          <view class="nc"><view class="ntx">{{item.text}}</view><text wx:if="{{item.meta}}" class="nm dim">{{item.meta}}</text></view>
+        </view>
+      </view>
+      <view class="foot dim">所有价格、新闻、机构与剧情均为模拟生成。本应用不涉及任何真实资金或投资建议。</view>
+    </scroll-view>
+  </view>
+
+  <!-- ==================== 大厅 ==================== -->
+  <view wx:if="{{lobbyShow}}" class="overlay">
+    <scroll-view scroll-y class="ov-scroll" enhanced show-scrollbar="{{false}}">
+      <view class="lobby-card">
+        <view class="lobby-brand"><view class="h1 mono">F/X PROTOCOL</view><view class="sub dim">模拟外汇交易终端 · 帧级行情 · 无真实资金</view><view class="rule"></view></view>
+        <view class="lsec"><view class="lbl">入场资金</view>
+          <view class="grid4">
+            <view wx:for="{{capOptions}}" wx:key="v" class="cap {{item.on ? 'on' : ''}}" data-v="{{item.v}}" bindtap="pickCap"><text class="mono">{{item.label}}</text><text class="cs dim">{{item.sub}}</text></view>
+          </view>
+          <input wx:if="{{customCapShow}}" class="num wide" type="number" placeholder="输入金额,例如 35000" value="{{customCap}}" bindinput="onCustomCap" />
+        </view>
+        <view class="lsec"><view class="lbl">交易权限</view>
+          <view class="grid3">
+            <view wx:for="{{levOptions}}" wx:key="v" class="lv {{item.on ? 'on' : ''}}" data-v="{{item.v}}" bindtap="pickLevMax"><text class="lvt">{{item.label}}</text><text class="lvs dim">{{item.sub}}</text></view>
+          </view>
+          <view class="lnote dim">杠杆就是仓位倍数：同样一笔保证金，×500 的盈亏是 ×20 的 25 倍</view>
+        </view>
+        <view class="lsec"><view class="lbl">行情节奏</view>
+          <view class="grid3">
+            <view wx:for="{{speedOptions}}" wx:key="v" class="lv {{item.on ? 'on' : ''}}" data-v="{{item.v}}" bindtap="pickSpeed"><text class="lvt">{{item.label}}</text><text class="lvs dim">{{item.sub}}</text></view>
+          </view>
+        </view>
+        <view class="enter" bindtap="enterMarket">进 入 市 场</view>
+        <view class="opt"><text>背景音乐 <text class="gold">{{bgmName}}</text></text>
+          <view class="seg"><view class="{{bgmOn ? 'on' : ''}}" data-on="1" bindtap="setBgmOn">开</view><view class="{{!bgmOn ? 'on' : ''}}" data-on="0" bindtap="setBgmOn">关</view></view>
+          <view class="mini" bindtap="bgmNext">切换 ›</view><view class="mini" bindtap="openBgmPanel">曲目</view>
+        </view>
+        <view class="opt"><text>进入时播放开场动画 <text class="dim">可随时跳过</text></text>
+          <view class="seg"><view class="{{introOn ? 'on' : ''}}" data-on="1" bindtap="setIntroOn">开</view><view class="{{!introOn ? 'on' : ''}}" data-on="0" bindtap="setIntroOn">关</view></view>
+        </view>
+        <view class="opt"><text>进入后显示新手引导 <text class="dim">{{guideSeen ? '可选 · 右上角 ? 随时重看' : '8 步 · 可随时跳过'}}</text></text>
+          <view class="seg"><view class="{{guideOn ? 'on' : ''}}" data-on="1" bindtap="setGuideOn">开</view><view class="{{!guideOn ? 'on' : ''}}" data-on="0" bindtap="setGuideOn">关</view></view>
+        </view>
+        <view wx:if="{{resume}}" class="resume">
+          <view class="lr-go" bindtap="resumeGame"><text class="gold">继续上次进度</text><text class="dim">{{resume.text}}</text></view>
+          <view class="lr-x {{saveDropArmed ? 'armed' : ''}}" bindtap="dropSave">{{saveDropArmed ? '确认' : '×'}}</view>
+        </view>
+        <view class="hist-entry" bindtap="openHistory"><text>战绩档案</text><text class="mono {{histBadge.up ? 'up' : 'down'}}">{{histBadge.pnl}}</text><text class="dim">{{histBadge.count}}</text><text>›</text></view>
+        <view class="lobby-foot dim">所有价格、新闻、机构与剧情均为模拟生成。快讯来源分真伪:「未具名消息人士」「社交媒体传闻」有五到七成是假消息；新闻窗口里点差会张开到 1.7 倍。</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ==================== 开场动画 ==================== -->
+  <view wx:if="{{introShow}}" class="overlay intro">
+    <view class="intro-body">
+      <view class="it-main mono">F/X PROTOCOL</view>
+      <view class="it-rule"></view>
+      <view class="it-sub dim">模拟外汇交易终端 · 帧级行情 · 无真实资金</view>
+      <view class="ic dim">{{introLine}}</view>
+      <view class="inum mono">{{introNum}}</view>
+    </view>
+    <view class="intro-skip" bindtap="skipIntro">跳 过 <text>ESC</text></view>
+  </view>
+
+  <!-- ==================== 剧情 ==================== -->
+  <view wx:if="{{story}}" class="overlay">
+    <view class="story-card {{story.bad ? 'bad' : ''}}">
+      <view class="sk dim">{{story.kicker}}</view>
+      <view class="st">{{story.title}}</view>
+      <rich-text class="sb" nodes="{{story.body}}"></rich-text>
+      <view class="sf">
+        <view wx:for="{{story.choices}}" wx:key="i" class="sbtn {{index === 0 ? 'primary' : ''}}" data-i="{{item.i}}" bindtap="chooseStory">{{item.label}}</view>
+        <view wx:if="{{!story.choices.length}}" class="sbtn primary" bindtap="closeStory">{{story.foot}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ==================== 结算 ==================== -->
+  <view wx:if="{{result}}" class="overlay">
+    <scroll-view scroll-y class="ov-scroll" enhanced show-scrollbar="{{false}}">
+      <view class="result-card">
+        <view class="rk dim mono">{{result.kicker}}</view>
+        <view class="rt {{result.win ? 'gold' : 'up'}}">{{result.title}}</view>
+        <view class="rs dim">{{result.sub}}</view>
+        <view class="rg">
+          <view wx:for="{{result.grid}}" wx:key="k" class="rgi"><text class="dim">{{item.k}}</text><text class="mono">{{item.v}}</text></view>
+        </view>
+        <rich-text class="rp" nodes="{{result.para}}"></rich-text>
+        <view class="rsaved dim">{{result.savedOk ? '✓' : '!'}} {{result.saved}}</view>
+        <view class="ract"><view class="res-btn" bindtap="exportResult">导出结算单</view><view class="res-btn" bindtap="openHistory">查看战绩</view></view>
+        <view class="enter" bindtap="restart">再 来 一 次</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ==================== 战绩档案 ==================== -->
+  <view wx:if="{{historyShow}}" class="overlay">
+    <view class="hist-card">
+      <view class="hh"><view><view class="hh-t">战绩档案</view><view class="dim">{{history.count}} 条记录</view></view><view class="hx" bindtap="closeHistory">×</view></view>
+      <scroll-view scroll-y class="hist-scroll" enhanced show-scrollbar="{{false}}">
+        <view class="ht">
+          <view class="ht-head dim">累计盈亏 <text class="gold mono">{{history.total.roi}}</text></view>
+          <view class="ht-v mono {{history.total.pnlCls}}">{{history.total.pnl}}</view>
+          <view class="ht-grid">
+            <view><text class="dim">局数</text><text class="mono">{{history.total.n}}</text></view>
+            <view><text class="dim">盈利局</text><text class="mono">{{history.total.wins}}</text></view>
+            <view><text class="dim">单局最好</text><text class="mono">{{history.total.best}}</text></view>
+            <view><text class="dim">单局最差</text><text class="mono">{{history.total.worst}}</text></view>
+            <view><text class="dim">最大回撤</text><text class="mono">{{history.total.dd}}</text></view>
+          </view>
+          <canvas type="2d" id="spark" class="spark"></canvas>
+        </view>
+        <view wx:if="{{!history.list.length}}" class="empty">还没有战绩，进场打一局吧</view>
+        <view wx:for="{{history.list}}" wx:key="id" class="hi">
+          <view class="hi-l"><text class="mono {{item.win ? 'up' : 'down'}}">{{item.pnl}}</text><text class="dim">{{item.date}} · {{item.ret}}</text></view>
+          <view class="hi-r"><text class="dim">{{item.sub}}</text><text class="del" data-id="{{item.id}}" bindtap="deleteRecord">删除</text></view>
+        </view>
+      </scroll-view>
+      <view class="hf"><view class="res-btn" bindtap="exportAll">导出全部 .csv</view><view class="res-btn danger" bindtap="clearHistory">清空全部</view></view>
+    </view>
+  </view>
+
+  <!-- ==================== 新手引导 ==================== -->
+  <view wx:if="{{guideShow}}" class="overlay">
+    <view class="guide-card">
+      <view class="gh"><text class="mono">{{guideStep}} / {{guideTotal}}</text><text class="dim" bindtap="closeGuide">跳过指引</text></view>
+      <view class="gt">{{guideTitle}}</view>
+      <scroll-view scroll-y class="gb" enhanced show-scrollbar="{{false}}"><rich-text nodes="{{guideBody}}"></rich-text></scroll-view>
+      <view class="ga"><view class="gb-btn ghost" bindtap="guidePrev">{{guideStep === 1 ? '关闭' : '上一步'}}</view><view class="gb-btn primary" bindtap="guideNext">{{guideLast ? '开始交易' : '下一步'}}</view></view>
+    </view>
+  </view>
+
+  <!-- ==================== 二次确认 ==================== -->
+  <view wx:if="{{confirm}}" class="overlay" bindtap="confirmNo">
+    <view class="cf-card" catchtap="noop">
+      <view class="cf-k dim mono">CONFIRM</view>
+      <view class="cf-t">{{confirm.title}}</view>
+      <view class="cf-d dim">{{confirm.desc}}</view>
+      <view class="cf-a"><view class="cf-btn ghost" bindtap="confirmNo">取消</view><view class="cf-btn primary" bindtap="confirmYes">{{confirm.okText}}</view></view>
+    </view>
+  </view>
+
+  <!-- ==================== 音乐库 ==================== -->
+  <view wx:if="{{bgmPanelShow}}" class="overlay" bindtap="closeBgmPanel">
+    <view class="bp" catchtap="noop">
+      <view class="bp-h"><text>音乐库 <text class="dim">{{bgmTracks.length}} 首</text></text><text class="bp-x" bindtap="closeBgmPanel">×</text></view>
+      <scroll-view scroll-y class="bp-list" enhanced show-scrollbar="{{false}}">
+        <view wx:for="{{bgmTracks}}" wx:key="id" class="bpi {{item.on ? 'on' : ''}}" data-i="{{index}}" bindtap="pickTrack">
+          <text class="bpi-n">{{item.name}}</text><text wx:if="{{item.user}}" class="del" data-i="{{index}}" catchtap="removeTrack">删除</text>
+        </view>
+      </scroll-view>
+      <view class="bp-add" bindtap="addLocalMusic">＋ 添加本地音乐<text class="dim">从微信聊天选择音频，只存在这台设备</text></view>
+    </view>
+  </view>
+
+  <!-- ==================== 部分平仓菜单 ==================== -->
+  <view wx:if="{{closePop}}" class="overlay" bindtap="closeClosePop">
+    <view class="cp" catchtap="noop">
+      <view class="cp-t">平掉多少手？<text class="dim"> · 共 {{closePop.lots}} 手</text></view>
+      <view wx:for="{{closePop.options}}" wx:key="label" class="cp-o" data-lots="{{item.lots}}" bindtap="pickCloseOption">{{item.label}}<text class="dim">{{item.lots}} 手</text></view>
+      <view class="cp-o ghost" bindtap="closeClosePop">取消</view>
+    </view>
+  </view>
+
+  <!-- ==================== Toast / 平仓闪现 ==================== -->
+  <view wx:if="{{toast}}" class="toast {{toast.cls}}">{{toast.msg}}</view>
+  <view wx:if="{{pnlFlash}}" class="pf {{pnlFlash.up ? 'win' : 'loss'}} {{pnlFlash.huge ? 'huge' : ''}}">
+    <view class="pf-card"><view class="pf-tag dim">{{pnlFlash.tag}}</view><view class="pf-num mono">{{pnlFlash.value}}</view><view class="pf-sub dim">{{pnlFlash.sub}}</view></view>
+  </view>
+
+</view>

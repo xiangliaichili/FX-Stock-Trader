@@ -1,0 +1,15 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "fxprotocol",
+  "version": "1.0.0",
+  "description": "F/X PROTOCOL — HarmonyOS NEXT 原生壳",
+  "main": "",
+  "author": "",
+  "license": "",
+  "dependencies": {},
+  "devDependencies": {
+    "@ohos/hypium": "1.0.21",
+    "@ohos/hvigor": "5.0.0",
+    "@ohos/hvigor-ohos-plugin": "5.0.0"
+  }
+}

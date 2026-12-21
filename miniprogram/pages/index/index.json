@@ -1,0 +1,8 @@
+{
+  "usingComponents": {},
+  "navigationBarTitleText": "F/X PROTOCOL",
+  "navigationBarBackgroundColor": "#070a10",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#070a10",
+  "disableScroll": true
+}

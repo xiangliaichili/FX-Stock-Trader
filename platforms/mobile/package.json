@@ -1,0 +1,23 @@
+{
+  "name": "fx-protocol-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "F/X PROTOCOL — Android / iOS 原生壳（Capacitor）",
+  "scripts": {
+    "sync": "node scripts/sync.js && npx cap sync",
+    "android": "node scripts/platform.js android",
+    "android:build": "cd android && gradlew assembleDebug",
+    "ios": "node scripts/platform.js ios",
+    "ios:open": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.2",
+    "@capacitor/share": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/ios": "^6.2.0"
+  }
+}

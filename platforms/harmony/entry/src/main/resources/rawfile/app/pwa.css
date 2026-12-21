@@ -1,0 +1,20 @@
+/* PWA / 原生壳全屏适配补丁：只处理安全区与动态视口，不改原始 style.css */
+@supports (height: 100dvh) {
+  #app { height: 100dvh; }
+}
+@supports (padding-top: env(safe-area-inset-top)) {
+  #app {
+    height: 100dvh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .overlay {
+    padding-top: calc(20px + env(safe-area-inset-top));
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    padding-left: calc(20px + env(safe-area-inset-left));
+    padding-right: calc(20px + env(safe-area-inset-right));
+  }
+  .guide-layer, .confirm-layer, .intro { padding-top: env(safe-area-inset-top); }
+}
+/* 安装为应用后禁用系统长按菜单（输入框除外），避免误触打断操作 */
+button, .panel, .cap, .level, .sym-intro { -webkit-touch-callout: none; }

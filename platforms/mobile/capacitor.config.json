@@ -1,0 +1,26 @@
+{
+  "appId": "com.fxprotocol.sim",
+  "appName": "F/X PROTOCOL",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "loggingBehavior": "none",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "initialFocusMode": "none"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#070a10",
+    "scrollEnabled": false,
+    "limitsNavigationsToAppBoundDomains": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "backgroundColor": "#070a10",
+      "showSpinner": false
+    }
+  }
+}

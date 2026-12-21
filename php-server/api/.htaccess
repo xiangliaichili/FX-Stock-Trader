@@ -1,0 +1,20 @@
+# F/X PROTOCOL —— Apache 路由重写（可选）
+#
+# 前端默认使用「查询式」寻址：/api/index.php?r=auth/login，无需任何重写即可工作。
+# 如果你更喜欢「路径式」：/api/auth/login，可启用下面规则（Nginx 无需此文件）。
+#
+# 说明：
+#   - 仅在目标不是真实文件/目录时才重写到 index.php，避免干扰 index.php 自身与 api/data 目录。
+#   - 宝塔 Apache 一般默认开启 mod_rewrite；如未生效请在面板「网站-设置-伪静态」里选择「自定义」。
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 真实存在的文件/目录不重写
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # 其余一律交给前端控制器，route 通过 r 参数传入
+  RewriteRule ^(.*)$ index.php?r=$1 [QSA,L]
+</IfModule>

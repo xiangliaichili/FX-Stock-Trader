@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070a10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="F/X PROTOCOL">
+<meta name="msapplication-TileColor" content="#070a10">
+<meta name="description" content="帧级行情驱动的模拟外汇交易终端，无真实资金。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230d131e'/><text x='16' y='22' font-size='13' font-family='monospace' font-weight='bold' fill='%23f2b544' text-anchor='middle'>FX</text></svg>">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>F/X PROTOCOL — 模拟外汇交易终端</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pwa.css">
+</head>
+<body>
+
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">F/X</span>
+      <span class="brand-name">PROTOCOL</span>
+      <span class="brand-tag">SIMULATED</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><label>净值 Equity</label><b id="s-equity">—</b></div>
+      <div class="stat"><label>可用 Free</label><b id="s-free">—</b></div>
+      <div class="stat"><label>保证金 Margin</label><b id="s-margin">—</b></div>
+      <div class="stat"><label>浮动 P/L</label><b id="s-float">—</b></div>
+      <div class="stat"><label>评级 Grade</label><b id="s-grade" class="grade-none">—</b></div>
+    </div>
+
+    <div class="topright">
+      <div class="bgm-group">
+        <button class="bgm-btn" id="btnBgm" aria-pressed="true" title="背景音乐《青春之火》">
+          <svg class="bgm-ico" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M6 11.4V4.2l6.2-1.5v6.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+            <circle cx="4.4" cy="11.9" r="1.9" fill="currentColor"/>
+            <circle cx="10.6" cy="10.4" r="1.9" fill="currentColor"/>
+            <line class="bgm-slash" x1="2.4" y1="13.6" x2="13.6" y2="2.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          <span class="bgm-txt" id="bgmTxt">青春之火</span>
+          <span class="bgm-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <button class="bgm-next" id="btnBgmNext" title="音乐库（M 切下一首）" aria-label="打开音乐库">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2.4 4.2h9.4M2.4 8h9.4M2.4 11.8h5.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M13.6 8.6v4.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="12.4" cy="13.2" r="1.25" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+
+      <button class="quit-btn" id="btnSave" title="保存进度 —— 存好继续这一局（S 快捷保存）" aria-label="保存进度">
+        <svg class="qb-ico" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3 2.2h7.1L13.4 5.5v7.7a.6.6 0 0 1-.6.6H3.2a.6.6 0 0 1-.6-.6V2.8a.6.6 0 0 1 .6-.6Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+          <path d="M5.4 2.4v3.3h5.1V2.4" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/>
+          <rect x="5.1" y="8.9" width="5.8" height="4" rx=".5" fill="none" stroke="currentColor" stroke-width="1.15"/>
+        </svg>
+        <span class="qb-txt">保存</span>
+      </button>
+      <button class="quit-btn home-btn" id="btnHome" title="返回首页 —— 存档并回到大厅，下次接着打" aria-label="返回首页：存档并回到大厅">
+        <svg class="qb-ico" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2.2 7.5 8 2.9l5.8 4.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M3.9 6.9v6.3h8.2V6.9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+          <path d="M6.6 13.2V9.7h2.8v3.5" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"/>
+        </svg>
+        <span class="qb-txt">返回首页</span>
+      </button>
+      <button class="help-btn" id="btnHelp" title="玩法指引 · 随时可重看">?</button>
+      <div class="clock" id="clock">00:00:00</div>
+      <div class="regime" id="regime"><i></i><span>待机</span></div>
+    </div>
+  </header>
+
+  <main>
+    <div class="col-left">
+
+      <section class="panel">
+        <div class="chart-head">
+          <div class="symbol-tabs" id="symbolTabs"></div>
+          <div class="ohlc">
+            <span>高 <b id="o-high">—</b></span>
+            <span>低 <b id="o-low">—</b></span>
+            <span>振幅 <b id="o-amp">—</b></span>
+          </div>
+          <div class="quote">
+            <span id="q-price">—</span>
+            <span id="q-change">—</span>
+          </div>
+        </div>
+        <div class="sym-intro" id="symIntro">
+          <span class="si-cn" id="siCn">—</span>
+          <span class="si-read" id="siRead">—</span>
+          <span class="si-dir" id="siDir">—</span>
+        </div>
+        <div class="chart-body">
+          <canvas id="chart"></canvas>
+          <div class="mkt-paused" id="mktPaused">⏸ 行情已暂停 · 安心看剧情</div>
+          <div class="banner" id="banner">
+            <div class="banner-head">
+              <span class="banner-tag" id="bannerTag">快讯预警</span>
+              <span class="banner-sym" id="bannerSym"></span>
+              <span class="banner-src" id="bannerSrc"></span>
+              <span class="banner-cd" id="bannerCd"></span>
+            </div>
+            <div class="banner-text" id="bannerText"></div>
+            <div class="banner-bar"><i id="bannerBar"></i></div>
+            <div class="banner-actions" id="bannerActions">
+              <button class="mini-btn" id="btnInsider">使用内幕消息</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="news-head">
+          <span>MARKET WIRE · 市场快讯</span>
+          <div class="live"><i></i>LIVE</div>
+        </div>
+        <div class="news-list" id="newsList"></div>
+      </section>
+
+    </div>
+
+    <div class="col-right">
+
+      <section class="panel">
+        <div class="panel-title">
+          下单面板
+          <span class="sym" id="orderSym">—</span>
+        </div>
+        <div class="order-body">
+          <div class="field">
+            <label>投入保证金 <b id="lotsLabel">$1,000</b></label>
+            <div class="field-hint" id="lotsHint">—</div>
+            <div class="lots-row">
+              <input type="range" id="lotsRange" min="10" max="20000" step="10" value="1000">
+              <input type="number" id="lotsInput" min="10" step="10" value="1000">
+            </div>
+          </div>
+
+          <div class="field">
+            <label>杠杆倍数 <b id="levLabel">×100</b></label>
+            <div class="field-hint">杠杆越高,同样这笔钱撬动的仓位越大——盈亏同倍数放大</div>
+            <div class="lev-group" id="levGroup"></div>
+          </div>
+
+          <div class="calc">
+            <div><span>名义价值</span><b id="calcNotional">—</b></div>
+            <div><span>占用保证金</span><b id="calcMargin">—</b></div>
+            <div><span>每点盈亏</span><b id="calcPip">—</b></div>
+            <div><span>强平距离</span><b id="calcRisk">—</b></div>
+            <div><span>点差</span><b id="calcSpread">—</b></div>
+            <div><span>点差成本</span><b id="calcCost">—</b></div>
+          </div>
+
+          <div class="trade-btns">
+            <button class="tbtn buy" id="btnBuy">买入<small id="btnBuySub">BUY / 做多</small></button>
+            <button class="tbtn sell" id="btnSell">卖出<small id="btnSellSub">SELL / 做空</small></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">持仓 <span class="sym" id="posCount">0</span>
+          <button class="pt-act" id="btnCloseAll" style="display:none">全部平仓</button>
+        </div>
+        <div class="liq-bar" id="liqBar">
+          <div class="lb-head">
+            <span class="lb-k">离强平</span>
+            <b class="lb-v" id="liqVal">—</b>
+            <span class="lb-sub" id="liqSub"></span>
+            <span class="lb-tag" id="liqTag">空仓</span>
+          </div>
+          <div class="lb-track" id="liqTrack"
+               title="价格还要逆向走多少 % 才会触及强平价（净值跌到已用保证金的 25%）。条越短越危险，左侧红色区域随时可能被强平">
+            <i class="lb-ptr" id="liqPtr"></i>
+          </div>
+        </div>
+        <div class="pos-list" id="posList">
+          <div class="pos-empty">暂无持仓<br><span style="color:#7d8ea3">新闻预警出现时,是你唯一的机会窗口</span></div>
+        </div>
+        <div class="insider-bar">
+          <span>内幕消息</span><b id="insiderCount">0</b><span>次</span>
+          <button id="btnInsiderBar" disabled>情报已用尽</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- 大厅 -->
+<div class="overlay show" id="lobby">
+  <div class="lobby-card">
+    <div class="lobby-brand">
+      <h1>F/X PROTOCOL</h1>
+      <p>模拟外汇交易终端 · 帧级行情 · 无真实资金</p>
+      <div class="rule"></div>
+    </div>
+
+    <div class="lobby-sec">
+      <label>入场资金</label>
+      <div class="cap-grid" id="capGrid">
+        <button class="cap" data-cap="5000">$5,000<small>试水</small></button>
+        <button class="cap on" data-cap="20000">$20,000<small>标准</small></button>
+        <button class="cap" data-cap="100000">$100,000<small>机构</small></button>
+        <button class="cap" data-cap="custom">自定义<small>手输金额</small></button>
+      </div>
+      <div class="custom-row" id="customRow" style="display:none">
+        <input type="number" id="customCap" placeholder="输入金额,例如 35000" min="100">
+      </div>
+    </div>
+
+    <div class="lobby-sec">
+      <label>交易权限</label>
+      <div class="level-grid" id="levelGrid">
+        <button class="level" data-max="20"><b>稳健</b><span>杠杆上限 ×20</span></button>
+        <button class="level on" data-max="100"><b>标准</b><span>杠杆上限 ×100</span></button>
+        <button class="level" data-max="500"><b>激进</b><span>杠杆上限 ×500</span></button>
+      </div>
+      <div class="lobby-note">杠杆就是仓位倍数：同样一笔保证金，×500 的盈亏是 ×20 的 25 倍</div>
+    </div>
+
+    <div class="lobby-sec">
+      <label>行情节奏</label>
+      <div class="level-grid" id="speedGrid">
+        <button class="level" data-ms="560"><b>舒缓</b><span>有充分时间读新闻</span></button>
+        <button class="level on" data-ms="400"><b>标准</b><span>默认节奏</span></button>
+        <button class="level" data-ms="260"><b>紧凑</b><span>手快者用</span></button>
+      </div>
+    </div>
+
+    <button class="enter-btn" id="btnEnter">进 入 市 场</button>
+
+    <div class="opt-row" id="bgmLobby">
+      <span class="opt-txt">背景音乐 <b id="bgmLobbyName">青春之火</b></span>
+      <span class="opt-seg" id="bgmSeg" role="group" aria-label="背景音乐开关">
+        <button type="button" data-on="1" class="on">开</button>
+        <button type="button" data-on="0">关</button>
+      </span>
+      <button type="button" class="bgm-switch" id="btnBgmLobbyNext">切换 <i>›</i></button>
+      <button type="button" class="bgm-switch" id="btnBgmLobbyLib">曲目</button>
+    </div>
+
+    <div class="opt-row" id="introRow">
+      <span class="opt-txt">进入时播放开场动画 <b>可随时跳过</b></span>
+      <span class="opt-seg" id="introSeg" role="group" aria-label="开场动画">
+        <button type="button" data-on="1" class="on">开</button>
+        <button type="button" data-on="0">关</button>
+      </span>
+    </div>
+
+    <div class="opt-row" id="guideRow">
+      <span class="opt-txt" id="guideTxt">进入后显示新手引导 <b>7 步 · 可随时跳过</b></span>
+      <span class="opt-seg" id="guideSeg" role="group" aria-label="新手引导">
+        <button type="button" data-on="1" class="on">开</button>
+        <button type="button" data-on="0">关</button>
+      </span>
+    </div>
+
+    <div class="lobby-resume" id="resumeRow" style="display:none">
+      <button type="button" class="lr-go" id="btnResume">
+        <span class="lr-tag">继续上次进度</span>
+        <span class="lr-sub" id="resumeSub">—</span>
+      </button>
+      <button type="button" class="lr-x" id="btnResumeDrop" title="删除这份存档" aria-label="删除存档">×</button>
+    </div>
+
+    <div class="lobby-best" id="lobbyBest">
+      <span class="lb-t">历史最佳评级</span>
+      <b class="lobby-best-grade" id="lobbyBestGrade">—</b>
+      <i class="lb-l" id="lobbyBestLabel">完成一局解锁</i>
+    </div>
+
+    <button class="lobby-hist" id="btnLobbyHist">
+      <span>战绩档案</span>
+      <b class="lh-pnl" id="lobbyHistPnl"></b>
+      <i id="lobbyHistCount">0 条</i>
+      <b>›</b>
+    </button>
+
+    <button class="lobby-hist rank-entry" id="btnLobbyRank">
+      <span>排行榜</span>
+      <b class="lh-pnl" id="lobbyRankTip"></b>
+      <b class="lk-grade lk-none" id="lobbyRankGrade">—</b>
+      <i id="lobbyRankScope">全国</i>
+      <b>›</b>
+    </button>
+
+    <button class="lobby-hist rank-entry" id="btnLobbyTeam">
+      <span>我的战队</span>
+      <b class="lh-pnl" id="lobbyTeamTip"></b>
+      <i id="lobbyTeamScope">未加入</i>
+      <b>›</b>
+    </button>
+
+    <div class="lobby-foot">
+      所有价格、新闻、机构与剧情均为模拟生成。<br>
+      快讯来源分真伪:「未具名消息人士」「社交媒体传闻」有五到七成是假消息；新闻窗口里点差会张开到 1.7 倍。
+    </div>
+  </div>
+</div>
+
+<!-- 开场动画 -->
+<div class="intro" id="intro" aria-hidden="true">
+  <canvas id="introFx"></canvas>
+  <div class="intro-scan"></div>
+  <div class="intro-vig"></div>
+  <div class="intro-flash"></div>
+
+  <div class="intro-body" id="introBody">
+
+    <div class="intro-title" id="introTitle">
+      <div class="it-main" data-t="F/X PROTOCOL">F/X PROTOCOL</div>
+      <div class="it-rule"><i></i></div>
+      <div class="it-sub">模拟外汇交易终端 · 帧级行情 · 无真实资金</div>
+    </div>
+
+    <div class="intro-cap" id="introCap">
+      <div class="ic-a" id="icA"></div>
+      <div class="ic-b" id="icB">很枯燥吧。</div>
+    </div>
+
+    <div class="intro-num" id="introNum">$1,000</div>
+
+  </div>
+
+  <button class="intro-skip" id="introSkip" title="跳过开场动画">跳 过 <span>ESC</span></button>
+</div>
+
+<!-- 剧情 -->
+<div class="overlay" id="storyLayer">
+  <div class="story-card" id="storyCard">
+    <div class="story-kicker" id="storyKicker"></div>
+    <div class="story-title" id="storyTitle"></div>
+    <div class="story-body" id="storyBody"></div>
+    <div class="story-foot" id="storyFoot"></div>
+  </div>
+</div>
+
+<!-- 结算 -->
+<div class="overlay" id="resultLayer">
+    <div class="result-card">
+      <div class="result-kicker" id="resKicker"></div>
+      <div class="result-grade" id="resGrade"></div>
+      <div class="result-title" id="resTitle"></div>
+      <div class="result-sub" id="resSub"></div>
+      <div class="result-grid" id="resGrid"></div>
+    <div class="result-para" id="resPara"></div>
+    <div class="res-saved" id="resSaved"></div>
+    <div class="res-actions">
+      <button class="res-btn" id="btnExportResult">导出结算单</button>
+      <button class="res-btn" id="btnOpenHist">查看战绩</button>
+    </div>
+    <button class="enter-btn" id="btnRestart">再 来 一 次</button>
+  </div>
+</div>
+
+<!-- 战绩档案 -->
+<div class="overlay" id="histLayer">
+  <div class="hist-card">
+    <div class="hist-head">
+      <div>
+        <h3>战绩档案</h3>
+        <p id="histCount">共 0 条</p>
+      </div>
+      <button class="hist-x" id="btnHistClose" aria-label="关闭">×</button>
+    </div>
+    <div class="hist-total" id="histTotal">
+      <div class="ht-head">
+        <span class="ht-k">累计盈亏 <i>CUMULATIVE P/L</i></span>
+        <em class="ht-roi" id="htRoi"></em>
+      </div>
+      <b class="ht-v" id="htPnl">—</b>
+      <div class="ht-grid">
+        <div><span>局数</span><b id="htN">—</b></div>
+        <div><span>盈利局</span><b id="htWin">—</b></div>
+        <div><span>单局最好</span><b id="htBest">—</b></div>
+        <div><span>单局最差</span><b id="htWorst">—</b></div>
+        <div><span>最大回撤</span><b id="htDD">—</b></div>
+      </div>
+      <div class="ht-spark"><canvas id="htSpark"></canvas></div>
+    </div>
+    <div class="hist-list" id="histList"></div>
+    <div class="hist-foot">
+      <button class="res-btn" id="btnHistExport">导出全部 .csv</button>
+      <button class="res-btn danger" id="btnHistClear">清空全部</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<!-- 排行榜 -->
+<div class="overlay" id="rankLayer">
+  <div class="rank-card">
+    <div class="rank-head">
+      <div>
+        <h3>战绩排行榜</h3>
+        <p id="rankSub">全国 · 按累计收益率排名</p>
+      </div>
+      <button class="hist-x" id="rankClose" aria-label="关闭">×</button>
+    </div>
+
+    <div class="rank-tabs">
+      <button type="button" class="rt on" data-scope="all">全国榜</button>
+      <button type="button" class="rt" data-scope="region">地区榜</button>
+      <button type="button" class="rt" data-scope="team">战队榜</button>
+    </div>
+
+    <div class="rank-region" id="rankRegionBar">
+      <span id="rankRegionTxt">未加入地区</span>
+      <button type="button" id="rankRegionBtn">选择省份</button>
+    </div>
+
+    <div class="rank-metrics">
+      <button type="button" class="rm on" data-metric="roi">收益率</button>
+      <button type="button" class="rm" data-metric="pnl">累计盈亏</button>
+      <button type="button" class="rm" data-metric="best">最佳单局</button>
+    </div>
+
+    <div class="rank-list" id="rankList"></div>
+    <div class="rank-me" id="rankMe"></div>
+  </div>
+</div>
+
+<!-- 地区选择 -->
+<div class="overlay" id="regionLayer">
+  <div class="rank-card region-card">
+    <div class="rank-head">
+      <div>
+        <h3>加入地区</h3>
+        <p>选择你的省份，地区榜会单独排名；随时可以更换</p>
+      </div>
+      <button class="hist-x" id="regionClose" aria-label="关闭">×</button>
+    </div>
+    <div class="region-grid" id="regionGrid"></div>
+    <div class="rank-foot">
+      <button type="button" class="res-btn" id="regionQuit">退出地区榜</button>
+    </div>
+  </div>
+</div>
+
+<!-- 对战详情（点击排行榜某行打开） -->
+<div class="overlay" id="rankDetailLayer">
+  <div class="rank-card detail-card">
+    <div class="rank-head">
+      <div>
+        <h3 id="rankDetailTitle">对战详情</h3>
+        <p>点击关闭 · 时间 / 入场 / 净值 / 盈亏 / 收益率 / 胜率</p>
+      </div>
+      <button class="hist-x" id="rankDetailClose" aria-label="关闭">×</button>
+    </div>
+    <div class="rank-list detail-body" id="rankDetailBody"></div>
+  </div>
+</div>
+
+<!-- 进入网站弹幕：昨日第一公示 -->
+<div class="danmaku" id="danmaku" aria-live="polite">
+  <button class="dm-x" id="danmakuClose" aria-label="关闭">×</button>
+  <span class="dm-content" id="danmakuContent"></span>
+</div>
+
+<!-- 战队（创建 / 邀请 / 成员管理） -->
+<div class="overlay" id="teamLayer">
+  <div class="rank-card team-card">
+    <div class="rank-head">
+      <div>
+        <h3 id="teamTitle">我的战队</h3>
+        <p id="teamSub">最多 10 人组队操盘，战队榜按全队战绩合计排名</p>
+      </div>
+      <button class="hist-x" id="teamClose" aria-label="关闭">×</button>
+    </div>
+    <div class="team-body" id="teamBody"></div>
+  </div>
+</div>
+
+<!-- 平仓盈亏 · 屏幕中央 -->
+<div class="pnl-flash" id="pnlFlash" aria-live="polite">
+  <div class="pf-halo" aria-hidden="true"></div>
+  <div class="pf-card">
+    <div class="pf-tag">平仓</div>
+    <div class="pf-num">+$0.00</div>
+    <div class="pf-sub"></div>
+  </div>
+</div>
+
+<!-- 音乐库（放在 #app 之外，避免被顶栏的层叠上下文压在大厅下面） -->
+<div class="bgm-panel" id="bgmPanel" aria-hidden="true">
+  <div class="bp-head">
+    <span>音乐库 <i id="bgmCount">2 首</i></span>
+    <button class="bp-x" id="bgmPanelClose" aria-label="关闭">×</button>
+  </div>
+  <div class="bp-list" id="bgmList"></div>
+  <label class="bp-add">
+    <input type="file" id="bgmFile" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" multiple>
+    <span>＋ 添加本地音乐</span>
+    <em>只存在这台设备上，不会上传</em>
+  </label>
+</div>
+
+<!-- 新手引导 -->
+<div class="guide-layer" id="guideLayer">
+  <div class="g-dim" id="gDim"></div>
+  <div class="g-ring" id="gRing"></div>
+  <div class="g-block"></div>
+  <div class="g-tip" id="gTip">
+    <div class="g-head">
+      <span class="g-step" id="gStep">1 / 7</span>
+      <span class="g-close" id="gClose">跳过指引</span>
+    </div>
+    <div class="g-title" id="gTitle"></div>
+    <div class="g-body" id="gBody"></div>
+    <div class="g-actions">
+      <button class="g-btn ghost" id="gPrev">上一步</button>
+      <button class="g-btn primary" id="gNext">下一步</button>
+    </div>
+  </div>
+</div>
+
+<!-- 二次确认（保存 / 返回首页） -->
+<div class="confirm-layer" id="confirmLayer" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
+  <div class="confirm-card">
+    <div class="cf-kicker">CONFIRM</div>
+    <h3 class="cf-title" id="cfTitle">保存当前进度？</h3>
+    <p class="cf-desc" id="cfDesc"></p>
+    <div class="cf-actions">
+      <button class="cf-btn ghost" id="cfNo">取消</button>
+      <button class="cf-btn primary" id="cfYes">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 云端账号登录（仅在 cloud.config.js 配置了 API_BASE 时生效；留空则永不显示） -->
+<div class="auth-overlay hidden" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="auth-card">
+    <div class="auth-kicker">CLOUD SYNC</div>
+    <h3 class="auth-title" id="authTitle">云端账号</h3>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="authTabLogin" data-tab="login">登录</button>
+      <button class="auth-tab" id="authTabRegister" data-tab="register">注册</button>
+    </div>
+    <input class="auth-input" id="authUser" type="text" placeholder="用户名" autocomplete="username" />
+    <div class="auth-hint" id="authUserHint"></div>
+    <input class="auth-input" id="authPass" type="password" placeholder="密码（≥4 位）" autocomplete="current-password" />
+    <div class="auth-error" id="authErr"></div>
+    <button class="auth-btn primary" id="authSubmit">登录</button>
+    <button class="auth-btn wb hidden" id="authWb">使用 WorkBuddy 登录</button>
+    <button class="auth-btn ghost hidden" id="authLogout">退出登录</button>
+    <button class="auth-btn link" id="authSkip">暂不登录，本地游玩</button>
+  </div>
+</div>
+
+<!-- 战队操盘房：队长建房，队员一起操盘 + 实时聊天 -->
+<div class="overlay room-overlay" id="roomLayer" style="display:none">
+  <div class="room-card">
+    <div class="room-head">
+      <div class="room-title">
+        <b id="roomTeamName">战队操盘房</b>
+        <span class="room-mode" id="roomModeBadge"></span>
+        <span class="room-status" id="roomStatusBadge"></span>
+      </div>
+      <div class="room-sub" id="roomSub">—</div>
+      <button class="room-x" id="roomClose" aria-label="收起">×</button>
+    </div>
+    <div class="room-body">
+      <div class="room-left">
+        <div class="room-summary" id="roomSummary"></div>
+        <div class="room-section-label">成员实时战况</div>
+        <div class="room-members" id="roomMembers"></div>
+        <div class="room-captain" id="roomCaptain" style="display:none"></div>
+        <button class="room-enter primary" id="roomEnterBtn" style="display:none">进入操盘</button>
+      </div>
+      <div class="room-right">
+        <div class="room-chat-title">操盘房频道</div>
+        <div class="room-chat" id="roomChat"></div>
+        <div class="room-chat-bar">
+          <input id="roomChatInput" maxlength="500" placeholder="发条消息给队友…" />
+          <button id="roomChatSend">发送</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<button class="room-float hidden" id="roomFloatBtn">操盘房</button>
+
+<script src="cloud.config.js"></script>
+<script src="cloud.js"></script>
+<script src="game.js"></script>
+<script>
+/* PWA 离线注册。file:// 壳（Electron / Capacitor / HarmonyOS）直接读本地资源，不注册。 */
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  var p = location.protocol;
+  var localHttp = p === 'http:' && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  if (p !== 'https:' && !localHttp) return;
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+})();
+</script>
+</body>
+</html>

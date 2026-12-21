@@ -1,0 +1,16 @@
+page {
+  height: 100%;
+  background: #070a10;
+  color: #e3eaf5;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 26rpx;
+  -webkit-font-smoothing: antialiased;
+}
+view, text, input, slider { box-sizing: border-box; }
+button { padding: 0; border-radius: 10rpx; background: transparent; color: inherit; line-height: inherit; }
+button::after { border: none; }
+.up { color: #ff4d63; }
+.down { color: #25d68c; }
+.gold { color: #f2b544; }
+.dim { color: #8494ab; }
+.mono { font-family: "SF Mono", "Roboto Mono", Consolas, monospace; }

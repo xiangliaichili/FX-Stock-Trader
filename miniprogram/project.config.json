@@ -1,0 +1,23 @@
+{
+  "description": "F/X PROTOCOL 模拟外汇交易终端 · 微信小程序",
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "folder",
+        "value": ".workbuddy"
+      }
+    ],
+    "include": []
+  },
+  "setting": {
+    "bundle": false,
+    "es6": true,
+    "minified": true,
+    "postcss": true,
+    "urlCheck": false
+  },
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "fx-protocol-sim",
+  "miniprogramRoot": "./"
+}

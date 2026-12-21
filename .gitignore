@@ -1,0 +1,25 @@
+
+
+# ==== 上传自动追加（publish_repos.py） ====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+*.log
+logs/
+.DS_Store
+Thumbs.db
+.workbuddy/
+.wbapp_*
+*.pre-upload.bak
+
+# 构建产物与本地环境
+dist/
+dist-php/
+.env/
+_ref/
+build/
+.gradle/
+*.keystore
+*.jks

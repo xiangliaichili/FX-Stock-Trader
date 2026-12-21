@@ -1,0 +1,7 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "F/X PROTOCOL 模拟外汇交易终端" },
+    { "name": "EntryAbility_desc", "value": "模拟外汇交易终端" },
+    { "name": "EntryAbility_label", "value": "F/X PROTOCOL" }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "F/X PROTOCOL · 模拟外汇交易终端",
+    "navigationBarBackgroundColor": "#070a10",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#070a10",
+    "backgroundTextStyle": "light",
+    "enablePullDownRefresh": false
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "subpackages": [
+    {
+      "root": "audioPkg",
+      "name": "audio",
+      "pages": [
+        "pages/blank/blank"
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/index/index": {
+      "network": "all",
+      "packages": ["audio"]
+    }
+  }
+}

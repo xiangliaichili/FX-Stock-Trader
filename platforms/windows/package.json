@@ -1,0 +1,54 @@
+{
+  "name": "fx-protocol-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "F/X PROTOCOL 模拟外汇交易终端 — Windows 桌面应用",
+  "main": "main.js",
+  "author": "F/X PROTOCOL",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --x64",
+    "dist:installer": "electron-builder --win nsis --x64",
+    "dist:portable": "electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.fxprotocol.sim",
+    "productName": "FX Protocol",
+    "copyright": "F/X PROTOCOL SIMULATED",
+    "directories": {
+      "output": "../../dist/windows"
+    },
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../../app",
+        "to": "app",
+        "filter": ["**/*"]
+      }
+    ],
+    "win": {
+      "target": ["nsis", "portable"],
+      "icon": "../../app/icons/fx.ico",
+      "artifactName": "FX-Protocol-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "F/X PROTOCOL"
+    },
+    "portable": {
+      "artifactName": "FX-Protocol-Portable-${version}.exe"
+    }
+  }
+}

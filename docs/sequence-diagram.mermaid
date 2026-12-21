@@ -1,0 +1,63 @@
+%% FX炒股 云端同步 — 程序调用流程时序图
+%% 4 个关键 flow：①注册/登录拿 token ②保存进度 ③读档(云端优先) ④离线回退
+
+%% ① 注册 / 登录拿 token
+sequenceDiagram
+    actor U as 用户
+    participant O as 登录Overlay(index.html)
+    participant C as Cloud(cloud.js)
+    participant S as server(/api/auth)
+    U->>O: 输入账号密码，点登录
+    O->>C: Cloud.login(username, password)
+    C->>S: POST /api/auth/login {username,password}
+    S->>S: bcrypt.compare → 签发 JWT
+    S-->>C: 200 {code:0,data:{token,user}}
+    C->>C: localStorage 存 token(CLOUD_TOKEN)
+    C->>O: 关闭 overlay，Cloud.authed=true
+    O->>C: Cloud.prefetch() 拉取云端存档/设置
+
+%% ② 保存进度（localStorage + 云端）
+sequenceDiagram
+    participant G as game.js saveProgress
+    participant LS as localStorage
+    participant C as Cloud
+    participant S as server(/api/data/save)
+    G->>LS: setItem(fx_save_v1, snapState())
+    G->>C: Cloud.syncSave(snap)
+    C->>C: enabled && online?
+    alt 在线
+        C->>S: PUT /api/data/save {save} Bearer
+        S->>S: upsert saves(user_id)
+        S-->>C: 200 {code:0,updatedAt}
+    else 离线/失败
+        C-->>G: 静默忽略（本地已存）
+    end
+
+%% ③ 读档（云端优先，回退本地）
+sequenceDiagram
+    participant B as boot()
+    participant C as Cloud
+    participant S as server(/api/data/save)
+    participant LS as localStorage
+    participant G as resumeGame
+    B->>C: Cloud.prefetch()
+    C->>S: GET /api/data/save Bearer
+    S-->>C: {save, updatedAt}
+    C->>C: 比较 cloud.at vs 本地 SAVE_KEY.at
+    alt 云端更新
+        C->>LS: setItem(fx_save_v1, cloudSnap)
+    end
+    Note over G: 之后 renderResumeRow()/resumeGame() 走原逻辑读本地
+
+%% ④ 离线回退（完全退回 localStorage）
+sequenceDiagram
+    participant G as game.js
+    participant C as Cloud
+    participant LS as localStorage
+    G->>LS: 原有读写（不受任何影响）
+    G->>C: Cloud.syncSave/X(...)
+    C->>C: API_BASE空 / 离线 / 401 ?
+    alt 是
+        C-->>G: 直接 return，零副作用
+    end
+    Note over G,LS: 行为与原版完全一致 → 完全回退 localStorage
